@@ -28,7 +28,8 @@ DEFAULT_MODBUS_PORT: Final = 502
 DEFAULT_MODBUS_SLAVE_ID: Final = 1
 DEFAULT_MODBUS_USE_TLS: Final = False
 DEFAULT_HTTP_PORT: Final = 80
-DEFAULT_SCAN_INTERVAL_LOCAL: Final = timedelta(seconds=10)
+# 20s is gentler on WiNet-S than 10s
+DEFAULT_SCAN_INTERVAL_LOCAL: Final = timedelta(seconds=20)
 DEFAULT_SCAN_INTERVAL_CLOUD: Final = timedelta(minutes=5)
 
 # Note: addresses are "doc_addr" (1-based as in Sungrow documentation)
@@ -91,7 +92,7 @@ MODBUS_REGISTERS: Final = {
         "type": "u16",
         "unit": None,
     },
-    
+
     # ===== ENERGY =====
     "daily_pv_energy": {
         "address": 5003,
@@ -107,7 +108,7 @@ MODBUS_REGISTERS: Final = {
         "type": "u32",
         "unit": "kWh",
     },
-    
+
     # ===== TEMPERATURE =====
     "inverter_temp": {
         "address": 5008,
@@ -117,7 +118,7 @@ MODBUS_REGISTERS: Final = {
         "signed": True,
         "unit": "°C",
     },
-    
+
     # ===== MPPT 1 =====
     "mppt1_voltage": {
         "address": 5011,
@@ -133,7 +134,7 @@ MODBUS_REGISTERS: Final = {
         "type": "u16",
         "unit": "A",
     },
-    
+
     # ===== MPPT 2 =====
     "mppt2_voltage": {
         "address": 5013,
@@ -149,7 +150,7 @@ MODBUS_REGISTERS: Final = {
         "type": "u16",
         "unit": "A",
     },
-    
+
     # ===== MPPT 3 =====
     "mppt3_voltage": {
         "address": 5015,
@@ -165,7 +166,7 @@ MODBUS_REGISTERS: Final = {
         "type": "u16",
         "unit": "A",
     },
-    
+
     # ===== MPPT 4 =====
     "mppt4_voltage": {
         "address": 5115,
@@ -181,7 +182,7 @@ MODBUS_REGISTERS: Final = {
         "type": "u16",
         "unit": "A",
     },
-    
+
     # ===== DC POWER =====
     "total_dc_power": {
         "address": 5017,
@@ -190,7 +191,7 @@ MODBUS_REGISTERS: Final = {
         "type": "u32",
         "unit": "W",
     },
-    
+
     # ===== GRID VOLTAGE =====
     "grid_voltage_a": {
         "address": 5019,
@@ -213,7 +214,7 @@ MODBUS_REGISTERS: Final = {
         "type": "u16",
         "unit": "V",
     },
-    
+
     # ===== POWER =====
     "reactive_power": {
         "address": 5033,
@@ -238,7 +239,7 @@ MODBUS_REGISTERS: Final = {
         "type": "u16",
         "unit": "Hz",
     },
-    
+
     # ===== HIGH PRECISION GRID FREQUENCY =====
     "grid_frequency_high_precision": {
         "address": 5242,
@@ -247,46 +248,7 @@ MODBUS_REGISTERS: Final = {
         "type": "u16",
         "unit": "Hz",
     },
-    
-    # ===== BATTERY =====
-    "battery_power": {
-        "address": 5214,
-        "count": 2,
-        "scale": 1,
-        "type": "s32",
-        "signed": True,
-        "unit": "W",
-    },
-    "battery_current": {
-        "address": 5631,
-        "count": 1,
-        "scale": 0.1,
-        "type": "s16",
-        "signed": True,
-        "unit": "A",
-    },
-    "bdc_rated_power": {
-        "address": 5628,
-        "count": 1,
-        "scale": 100,
-        "type": "u16",
-        "unit": "W",
-    },
-    "max_charging_current_bms": {
-        "address": 5635,
-        "count": 1,
-        "scale": 1,
-        "type": "u16",
-        "unit": "A",
-    },
-    "max_discharging_current_bms": {
-        "address": 5636,
-        "count": 1,
-        "scale": 1,
-        "type": "u16",
-        "unit": "A",
-    },
-    
+
     # ===== METER =====
     "meter_power_phase_a": {
         "address": 5603,
@@ -312,7 +274,7 @@ MODBUS_REGISTERS: Final = {
         "signed": True,
         "unit": "W",
     },
-    
+
     # ===== EXPORT LIMITS =====
     "export_limit_min": {
         "address": 5622,
@@ -331,6 +293,7 @@ MODBUS_REGISTERS: Final = {
 }
 
 # Holding Registers (FC 03) - System clock
+# Note: some WiNet-S firmwares return exception 04 on these; they are optional
 MODBUS_HOLDING_REGISTERS: Final = {
     "system_clock_year": {
         "address": 5000,
