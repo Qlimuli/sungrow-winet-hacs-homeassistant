@@ -60,7 +60,6 @@ class SungrowDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             update_interval=update_interval,
         )
 
-        # Initialize the appropriate client
         self._client: SungrowModbusClient | SungrowHttpClient | SungrowCloudClient | None = None
         self._init_client()
 
@@ -74,8 +73,8 @@ class SungrowDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 port=int(config.get(CONF_MODBUS_PORT, DEFAULT_MODBUS_PORT)),
                 slave_id=int(config.get(CONF_MODBUS_SLAVE_ID, DEFAULT_MODBUS_SLAVE_ID)),
                 use_tls=config.get(CONF_MODBUS_USE_TLS, DEFAULT_MODBUS_USE_TLS),
-                # 30 ms inter-request delay is a good default for WiNet-S
-                inter_request_delay=0.030,
+                # 50 ms inter-request delay is more reliable on WiNet-S
+                inter_request_delay=0.050,
                 timeout=8.0,
             )
         elif self._connection_mode == CONNECTION_MODE_HTTP:
@@ -102,10 +101,12 @@ class SungrowDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         try:
             data = await self._client.read_all_data()
 
+            # Accept partial reads – WiNet-S often drops a few registers
             if not data:
                 raise UpdateFailed("No data received from inverter")
+            if len(data) < 3:
+                raise UpdateFailed(f"Too few registers returned ({len(data)})")
 
-            # Add metadata
             data["_connection_mode"] = self._connection_mode
             data["_last_update"] = dt_util.utcnow().isoformat()
 
@@ -134,9 +135,8 @@ class SungrowDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         """Return device information."""
         serial = self.data.get("serial_number") if self.data else None
         device_type = self.data.get("device_type_code") if self.data else None
-        
         arm_version = self.data.get("arm_software_version") if self.data else None
-        
+
         return {
             "identifiers": {(DOMAIN, serial or self.entry.entry_id)},
             "name": f"Sungrow Inverter ({serial or self.entry.data.get(CONF_HOST, 'Cloud')})",
