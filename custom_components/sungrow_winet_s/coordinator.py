@@ -57,6 +57,7 @@ class SungrowDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             hass,
             _LOGGER,
             name=f"{DOMAIN}_{entry.entry_id}",
+            config_entry=entry,
             update_interval=update_interval,
         )
 
@@ -73,7 +74,6 @@ class SungrowDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 port=int(config.get(CONF_MODBUS_PORT, DEFAULT_MODBUS_PORT)),
                 slave_id=int(config.get(CONF_MODBUS_SLAVE_ID, DEFAULT_MODBUS_SLAVE_ID)),
                 use_tls=config.get(CONF_MODBUS_USE_TLS, DEFAULT_MODBUS_USE_TLS),
-                # 50 ms inter-request delay is more reliable on WiNet-S
                 inter_request_delay=0.050,
                 timeout=8.0,
             )
@@ -122,6 +122,7 @@ class SungrowDataUpdateCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         """Shutdown the coordinator and close connections."""
         if self._client:
             await self._client.disconnect()
+            self._client = None
 
     async def async_reboot_inverter(self) -> bool:
         """Trigger a soft inverter restart via Modbus (stop + start)."""
